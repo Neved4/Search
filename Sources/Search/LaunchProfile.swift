@@ -55,10 +55,14 @@ enum ProfileLaunchArguments {
 enum LaunchProfile {
     private(set) static var profileID: UUID?
     private(set) static var error: String?
+    private(set) static var restoring = false
+    private static var tookInitialSpace = false
 
     static func configure(arguments: [String]) {
         profileID = nil
         error = nil
+        restoring = false
+        tookInitialSpace = false
         switch ProfileLaunchArguments.parse(arguments) {
         case .failure(let issue):
             error = issue.localizedDescription
@@ -70,11 +74,24 @@ enum LaunchProfile {
                 $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
             } ?? profiles.add(named: name)
             profileID = profile.id
+            restoring = true
         }
+    }
+
+    static func initialSpace() -> UUID? {
+        guard restoring, !tookInitialSpace, let profileID else { return nil }
+        tookInitialSpace = true
+        return Browsers.lastSpace(profile: profileID)
+    }
+
+    static func finishRestore() {
+        restoring = false
     }
 
     static func clearForTesting() {
         profileID = nil
         error = nil
+        restoring = false
+        tookInitialSpace = false
     }
 }

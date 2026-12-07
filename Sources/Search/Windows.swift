@@ -1135,6 +1135,7 @@ enum Browsers {
         guard !restored else { return }
         restored = true
         restore()
+        LaunchProfile.finishRestore()
     }
     private static var restored = false
 

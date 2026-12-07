@@ -3692,8 +3692,8 @@ final class Browser: NSObject, ObservableObject {
         self.websitePopup = websitePopup
         // The profile of the space the window shows: the one it was in, or
         // the space the app was last in, for the first window.
-        let launchSpace = LaunchProfile.profileID.map { Browsers.lastSpace(profile: $0) }
-        let shown = record?.space ?? launchSpace ?? Store.settings.string(forKey: "space.current").flatMap(UUID.init) ?? Space.firstID
+        let launchSpace = !websitePopup && !privateWindow ? LaunchProfile.initialSpace() : nil
+        let shown = launchSpace ?? record?.space ?? Store.settings.string(forKey: "space.current").flatMap(UUID.init) ?? Space.firstID
         let profile = Spaces.profile(of: shown)
         profileID = profile
         let loaded = Spaces.read(profile: profile)
@@ -5026,7 +5026,7 @@ final class Browser: NSObject, ObservableObject {
     /// none, or the closed window's would come back there.
     func becomePrimary() {
         takeFiles()
-        if LaunchProfile.profileID == nil {
+        if !LaunchProfile.restoring {
             Store.settings.set(spaceID.uuidString, forKey: "space.current")
         }
         // SwiftUI's window, opened next launch, comes back where this one is.

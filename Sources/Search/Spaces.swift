@@ -592,7 +592,7 @@ extension Browser {
         if Browsers.front === self || Browsers.front == nil { Spaces.current = id }
         // The oldest window's space is the one the app comes back to; each
         // profile's last space, the one a window of it opens at.
-        if Browsers.primary === self, LaunchProfile.profileID == nil {
+        if Browsers.primary === self, !LaunchProfile.restoring {
             Store.settings.set(id.uuidString, forKey: "space.current")
         }
         Store.settings.set(id.uuidString, forKey: "space.current.\(profileID.uuidString)")
